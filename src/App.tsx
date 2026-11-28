@@ -11,9 +11,14 @@ import { PricingModal } from './components/PricingModal';
 import { CaseIntakeModal } from './components/CaseIntakeModal';
 import { OutcomeModal } from './components/OutcomeModal';
 import { storage } from './services/storage';
+import { currentTier, handleCheckoutReturn, refreshSubscriptions } from './services/entitlement';
+import { LegalPage } from './components/LegalPage';
 import { Case, ExtractedDenialData, HouseholdMember, Profile, SubscriptionTier } from './types';
 
+const LEGAL_ROUTES = ['/terms', '/privacy', '/refunds'] as const;
+
 export function App() {
+  const legalRoute = (LEGAL_ROUTES as readonly string[]).includes(window.location.pathname) ? (window.location.pathname.slice(1) as 'terms' | 'privacy' | 'refunds') : null;
   const [activeTab, setActiveTab] = useState<string>('decoder');
   const [profile, setProfile] = useState<Profile>(() => storage.getProfile());
   const [cases, setCases] = useState<Case[]>(() => storage.getCases());
@@ -25,6 +30,19 @@ export function App() {
   const [showIntakeModal, setShowIntakeModal] = useState(false);
   const [intakeInitialData, setIntakeInitialData] = useState<ExtractedDenialData | null>(null);
   const [outcomeModalCase, setOutcomeModalCase] = useState<Case | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  // Paid plan comes from signed purchase tokens on this device (see services/entitlement.ts).
+  useEffect(() => {
+    const sync = () => setProfile(storage.updateProfile({ subscription_tier: currentTier() }));
+    sync();
+    (async () => {
+      const msg = await handleCheckoutReturn();
+      if (msg) setNotice(msg);
+      await refreshSubscriptions();
+      sync();
+    })();
+  }, []);
 
   // Refresh cases and members from storage
   const refreshData = () => {
@@ -50,31 +68,30 @@ export function App() {
   };
 
   const handleStartAppealForMember = (member: HouseholdMember) => {
+    // Only what we know about the member; the rest comes from their denial letter.
     setIntakeInitialData({
-      insurer: 'Blue Cross Blue Shield',
+      insurer: '',
       plan_type: 'employer_self_funded',
       member_name: member.full_name,
-      member_id: member.insurance_id || 'ID-992810',
-      group_number: member.group_number || 'GRP-8819',
-      claim_number: `CLM-${Math.floor(100000 + Math.random() * 900000)}`,
-      service_description: 'Prescribed Medical Intervention',
-      cpt_code: '99214',
+      member_id: member.insurance_id || '',
+      group_number: member.group_number || '',
+      claim_number: '',
+      service_description: '',
       date_of_service: new Date().toISOString().split('T')[0],
-      billed_amount: 1850.0,
-      denied_amount: 1850.0,
-      denial_reason: 'Prior authorization absent or documentation insufficient.',
-      denial_code: 'CARC 197',
-      denial_category: 'missing_prior_auth',
-      plain_english_summary: 'Pre-service approval was not recorded on file before service.',
-      playbook_explanation: 'Retroactive authorization can be granted upon submitting treating physician chart notes.',
-      estimated_win_rate: 76,
-      next_steps: ['Initiate retroactive auth', 'Submit clinical notes'],
+      billed_amount: 0,
+      denied_amount: 0,
+      denial_reason: '',
+      denial_category: 'not_medically_necessary',
+      plain_english_summary: '',
+      playbook_explanation: '',
+      estimated_win_rate: 0,
+      next_steps: [],
     });
     setShowIntakeModal(true);
   };
 
   const handleResetDemoData = () => {
-    if (confirm('Reset ClaimBack to default demo data?')) {
+    if (confirm('Erase all ClaimBack data stored in this browser (cases, letters, members)? Purchases are kept.')) {
       storage.resetAllData();
       refreshData();
       setActiveTab('decoder');
@@ -92,16 +109,22 @@ export function App() {
         onResetData={handleResetDemoData}
       />
 
+      {notice && (
+        <div className="bg-emerald-50 border-b border-emerald-200 text-emerald-900 text-sm px-4 py-3 text-center">
+          {notice} <button className="ml-2 underline" onClick={() => setNotice(null)}>Dismiss</button>
+        </div>
+      )}
       {/* Main Tab Router */}
       <main className="flex-1 pb-16">
-        {activeTab === 'decoder' && (
+        {legalRoute && <LegalPage page={legalRoute} />}
+        {!legalRoute && activeTab === 'decoder' && (
           <DenialDecoder
             onStartIntake={handleStartIntakeFromDecoder}
             onOpenRules={() => setActiveTab('rules')}
           />
         )}
 
-        {activeTab === 'tracker' && (
+        {!legalRoute && activeTab === 'tracker' && (
           <CaseTrackerView
             cases={cases}
             onSelectCase={handleSelectCase}
@@ -114,7 +137,7 @@ export function App() {
           />
         )}
 
-        {activeTab === 'appeal-kit' && (
+        {!legalRoute && activeTab === 'appeal-kit' && (
           <AppealKitView
             cases={cases}
             activeCaseId={activeCaseId}
@@ -123,16 +146,16 @@ export function App() {
           />
         )}
 
-        {activeTab === 'bill-checker' && (
+        {!legalRoute && activeTab === 'bill-checker' && (
           <BillCheckerView
             profile={profile}
             onOpenPricing={() => setShowPricingModal(true)}
           />
         )}
 
-        {activeTab === 'rules' && <RulesExplorerView />}
+        {!legalRoute && activeTab === 'rules' && <RulesExplorerView />}
 
-        {activeTab === 'members' && (
+        {!legalRoute && activeTab === 'members' && (
           <HouseholdAdvocateView
             profile={profile}
             onOpenPricing={() => setShowPricingModal(true)}
@@ -140,7 +163,7 @@ export function App() {
           />
         )}
 
-        {activeTab === 'outcomes' && (
+        {!legalRoute && activeTab === 'outcomes' && (
           <OutcomeDashboardView
             onOpenReportModal={() => {
               if (cases.length > 0) {
@@ -161,15 +184,19 @@ export function App() {
             </span>
           </div>
           <p className="font-medium text-stone-700 max-w-xl mx-auto text-xs leading-relaxed">
-            Empowering American patients to challenge automated insurance rejections through statutory rights under ERISA § 503, ACA § 2719, and the No Surprises Act.
+            Self-help tools for US patients appealing health insurance denials under ERISA, the ACA and the No Surprises Act.
           </p>
           <p className="max-w-2xl mx-auto text-[11px] text-stone-400 pt-2 border-t border-[#E7E2D8]/60 leading-relaxed">
+            <a className="underline" href="/terms">Terms</a> · <a className="underline" href="/privacy">Privacy</a> · <a className="underline" href="/refunds">Refunds</a>
+          </p>
+          <p className="max-w-2xl mx-auto text-[11px] text-stone-400 leading-relaxed">
             Disclaimer: ClaimBack provides legal information, statutory citations, and document preparation tools. ClaimBack is not a law firm and does not provide formal legal representation. Always verify your specific appeal deadlines on your insurer's official Notice of Adverse Benefit Determination.
           </p>
         </div>
       </footer>
 
       {/* Guided Case Intake Wizard Modal */}
+      {showIntakeModal && (
       <CaseIntakeModal
         isOpen={showIntakeModal}
         onClose={() => setShowIntakeModal(false)}
@@ -177,14 +204,16 @@ export function App() {
         onCaseCreated={handleCaseCreated}
         householdMembers={members}
       />
+      )}
 
       {/* Pricing & Subscription Modal */}
       <PricingModal
         isOpen={showPricingModal}
         onClose={() => setShowPricingModal(false)}
         profile={profile}
+        activeCaseId={activeCaseId}
         onPlanUpdated={(tier) => {
-          setProfile({ ...profile, subscription_tier: tier });
+          setProfile(storage.updateProfile({ subscription_tier: tier }));
         }}
       />
 

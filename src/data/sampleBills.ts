@@ -120,10 +120,10 @@ export const SAMPLE_BILLS: Bill[] = [
         type: 'unitemized_blanket_charge',
         title: 'Unitemized Pharmacy Blanket Charge ($4,250.00)',
         description:
-          'Line item REV-0250 represents a bulk lump sum without itemized NDC codes, drug names, strength, or individual units administered. Hospitals often mark up medications 500-1000% in lump sum lines.',
+          'Line item REV-0250 represents a bulk lump sum without itemized NDC codes, drug names, strength, or individual units administered. Lump-sum lines hide what was actually given and at what price.',
         impact_amount: 3600.0,
         recommended_action: 'Submit formal request for itemized bill with NDC codes and HCPCS breakdown.',
-        rule_reference: 'HIPAA Right of Accounting & Federal Hospital Price Transparency Rules (45 CFR § 180)',
+        rule_reference: 'HIPAA right of access (45 CFR § 164.524) & Hospital Price Transparency Rule (45 CFR Part 180)',
       },
       {
         id: 'flag-unbundled',

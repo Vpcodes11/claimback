@@ -14,7 +14,6 @@ import {
 } from '../types';
 import { SEED_RULES } from '../data/seedRules';
 import { SAMPLE_DENIALS } from '../data/sampleDenials';
-import { SAMPLE_BILLS } from '../data/sampleBills';
 
 const STORAGE_KEYS = {
   PROFILE: 'claimback_profile',
@@ -30,19 +29,20 @@ const STORAGE_KEYS = {
 };
 
 // Default initial profile
+// Everything stays in this browser. New visitors start empty.
 const DEFAULT_PROFILE: Profile = {
-  id: 'usr-default-01',
-  email: 'jordan.taylor@example.com',
-  full_name: 'Jordan Taylor',
-  phone: '(555) 392-8819',
-  address: '1428 Elmwood Terrace, Austin, TX 78701',
-  state: 'TX',
+  id: 'usr-local',
+  email: '',
+  full_name: '',
+  phone: '',
+  address: '',
+  state: '',
   subscription_tier: 'free',
-  created_at: new Date(Date.now() - 30 * 86400000).toISOString(),
+  created_at: new Date().toISOString(),
 };
 
 // Default household members
-const DEFAULT_MEMBERS: HouseholdMember[] = [
+export const EXAMPLE_MEMBERS: HouseholdMember[] = [
   {
     id: 'mem-01',
     user_id: 'usr-default-01',
@@ -80,15 +80,20 @@ export function calculateDeadlines(denialDateStr: string, isUrgent = false, plan
   const denialDate = new Date(denialDateStr || Date.now());
   const now = new Date();
 
-  // Standard internal appeal is 180 days for ACA/ERISA, 60 days for Medicare Advantage
+  // Time the patient has to file the internal appeal: 180 days for ERISA/ACA plans
+  // (29 CFR 2560.503-1(h)(3)(i), 45 CFR 147.136(b)(2)); 60 days used for Medicare Advantage and
+  // Medicaid as a conservative estimate (Medicaid varies by state). Urgent care does NOT shorten the
+  // patient's window: it means the insurer must decide an expedited appeal within 72 hours.
   let daysAllowed = 180;
   if (planType === 'medicare_advantage') daysAllowed = 60;
   if (planType === 'medicaid') daysAllowed = 60;
-  if (isUrgent) daysAllowed = 3; // 72 hours for urgent expedited
 
   const internalDeadline = new Date(denialDate.getTime() + daysAllowed * 86400000);
-  const externalDeadline = new Date(internalDeadline.getTime() + 120 * 86400000); // 4 months for external
-  const insurerResponseDue = new Date(Date.now() + 30 * 86400000);
+  // External review: 4 months after a FINAL internal denial (45 CFR 147.136(c)/(d)); shown as if this notice is final.
+  const externalDeadline = new Date(denialDate);
+  externalDeadline.setMonth(externalDeadline.getMonth() + 4);
+  // Insurer decision: 72 hours for urgent (expedited), otherwise up to 30 days (pre-service) / 60 days (post-service).
+  const insurerResponseDue = new Date(Date.now() + (isUrgent ? 3 : 30) * 86400000);
 
   const diffTime = internalDeadline.getTime() - now.getTime();
   const daysRemaining = Math.max(0, Math.ceil(diffTime / (1000 * 60 * 60 * 24)));
@@ -114,7 +119,7 @@ export function calculateDeadlines(denialDateStr: string, isUrgent = false, plan
 }
 
 // Initial cases created from sample denials
-const DEFAULT_CASES: Case[] = [
+export const EXAMPLE_CASES: Case[] = [
   {
     id: 'case-mri-01',
     user_id: 'usr-default-01',
@@ -197,7 +202,7 @@ const DEFAULT_CASES: Case[] = [
 ];
 
 // Initial default outcomes
-const DEFAULT_OUTCOMES: Outcome[] = [
+export const EXAMPLE_OUTCOMES: Outcome[] = [
   {
     id: 'out-01',
     case_id: 'case-er-02',
@@ -271,7 +276,7 @@ const DEFAULT_OUTCOMES: Outcome[] = [
 ];
 
 // Initial call logs
-const DEFAULT_CALL_LOGS: CallLog[] = [
+export const EXAMPLE_CALL_LOGS: CallLog[] = [
   {
     id: 'call-01',
     case_id: 'case-mri-01',
@@ -294,7 +299,7 @@ const DEFAULT_CALL_LOGS: CallLog[] = [
 ];
 
 // Initial generated letters
-const DEFAULT_LETTERS: GeneratedLetter[] = [
+export const EXAMPLE_LETTERS: GeneratedLetter[] = [
   {
     id: 'let-01',
     case_id: 'case-mri-01',
@@ -406,7 +411,7 @@ class StorageService {
 
   // Household / Clients
   getMembers(): HouseholdMember[] {
-    return this.get<HouseholdMember[]>(STORAGE_KEYS.MEMBERS, DEFAULT_MEMBERS);
+    return this.get<HouseholdMember[]>(STORAGE_KEYS.MEMBERS, []);
   }
 
   addMember(member: Omit<HouseholdMember, 'id'>): HouseholdMember {
@@ -436,7 +441,7 @@ class StorageService {
 
   // Cases
   getCases(): Case[] {
-    return this.get<Case[]>(STORAGE_KEYS.CASES, DEFAULT_CASES);
+    return this.get<Case[]>(STORAGE_KEYS.CASES, []);
   }
 
   getCaseById(id: string): Case | undefined {
@@ -477,7 +482,7 @@ class StorageService {
 
   // Letters
   getLetters(caseId?: string): GeneratedLetter[] {
-    const letters = this.get<GeneratedLetter[]>(STORAGE_KEYS.LETTERS, DEFAULT_LETTERS);
+    const letters = this.get<GeneratedLetter[]>(STORAGE_KEYS.LETTERS, []);
     if (caseId) return letters.filter((l) => l.case_id === caseId);
     return letters;
   }
@@ -496,7 +501,7 @@ class StorageService {
 
   // Call Logs
   getCallLogs(caseId?: string): CallLog[] {
-    const logs = this.get<CallLog[]>(STORAGE_KEYS.CALL_LOGS, DEFAULT_CALL_LOGS);
+    const logs = this.get<CallLog[]>(STORAGE_KEYS.CALL_LOGS, []);
     if (caseId) return logs.filter((l) => l.case_id === caseId);
     return logs;
   }
@@ -514,7 +519,7 @@ class StorageService {
 
   // Bills
   getBills(): Bill[] {
-    return this.get<Bill[]>(STORAGE_KEYS.BILLS, SAMPLE_BILLS);
+    return this.get<Bill[]>(STORAGE_KEYS.BILLS, []);
   }
 
   saveBill(bill: Omit<Bill, 'id' | 'created_at'>): Bill {
@@ -536,7 +541,7 @@ class StorageService {
 
   // Outcomes
   getOutcomes(): Outcome[] {
-    return this.get<Outcome[]>(STORAGE_KEYS.OUTCOMES, DEFAULT_OUTCOMES);
+    return this.get<Outcome[]>(STORAGE_KEYS.OUTCOMES, []);
   }
 
   recordOutcome(outcome: Omit<Outcome, 'id'>): Outcome {
@@ -559,18 +564,7 @@ class StorageService {
 
   // Orders & Subscriptions
   getOrders(): Order[] {
-    return this.get<Order[]>(STORAGE_KEYS.ORDERS, [
-      {
-        id: 'ord-8831',
-        user_id: 'usr-default-01',
-        case_id: 'case-mri-01',
-        plan_or_package: 'Appeal Kit ($29 One-Time)',
-        amount: 29.0,
-        status: 'succeeded',
-        date: '2024-11-02T13:58:00Z',
-        payment_method: 'Visa •••• 4242',
-      },
-    ]);
+    return this.get<Order[]>(STORAGE_KEYS.ORDERS, []);
   }
 
   addOrder(order: Omit<Order, 'id' | 'date'>): Order {
@@ -585,7 +579,7 @@ class StorageService {
     return newOrder;
   }
 
-  // Reset to demo data
+  // Erase everything this app stored (purchase tokens live under their own key and are kept)
   resetAllData(): void {
     this.memoryStore = {};
     if (this.isLocalStorageAvailable()) {

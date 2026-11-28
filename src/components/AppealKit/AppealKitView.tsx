@@ -21,6 +21,7 @@ import { Case, GeneratedLetter, CallLog } from '../../types';
 import { storage } from '../../services/storage';
 import { letterGenerator } from '../../services/letterGenerator';
 import { exporter } from '../../services/exporter';
+import { bindUnusedKit, canUseKit, hasUnusedKit } from '../../services/entitlement';
 
 interface AppealKitViewProps {
   cases: Case[];
@@ -101,7 +102,22 @@ export const AppealKitView: React.FC<AppealKitViewProps> = ({
     }
   };
 
+  // Free: the claim-file request letter. Paid (Appeal Kit for this case, or a plan): everything else.
+  const unlocked = canUseKit(currentCase.id);
+  const locked = !unlocked && activeLetterType !== 'doc_request';
+  const requireAccess = () => {
+    if (!locked) return true;
+    if (hasUnusedKit() && confirm('Use your Appeal Kit for this case?')) {
+      bindUnusedKit(currentCase.id);
+      onSelectCase(currentCase.id);
+      return true;
+    }
+    onOpenPricing();
+    return false;
+  };
+
   const handleCopy = () => {
+    if (!requireAccess()) return;
     const letter = getCurrentLetter();
     navigator.clipboard.writeText(letter.content_markdown);
     setCopied(true);
@@ -109,16 +125,19 @@ export const AppealKitView: React.FC<AppealKitViewProps> = ({
   };
 
   const handleDownloadPdf = () => {
+    if (!requireAccess()) return;
     const letter = getCurrentLetter();
     exporter.exportToPdf(letter);
   };
 
   const handleDownloadDocx = async () => {
+    if (!requireAccess()) return;
     const letter = getCurrentLetter();
     await exporter.exportToDocx(letter);
   };
 
   const handlePrint = () => {
+    if (!requireAccess()) return;
     window.print();
   };
 
@@ -333,8 +352,15 @@ export const AppealKitView: React.FC<AppealKitViewProps> = ({
               </div>
 
               {/* Rendered Letter Document */}
-              <div className="bg-slate-50/70 p-6 rounded-xl border border-slate-200 font-mono text-xs text-slate-800 whitespace-pre-wrap leading-relaxed max-h-[600px] overflow-y-auto">
-                {getCurrentLetter().content_markdown}
+              <div className="relative bg-slate-50/70 p-6 rounded-xl border border-slate-200 font-mono text-xs text-slate-800 whitespace-pre-wrap leading-relaxed max-h-[600px] overflow-y-auto">
+                {locked ? getCurrentLetter().content_markdown.slice(0, 700) + '…' : getCurrentLetter().content_markdown}
+                {locked && (
+                  <div className="mt-4 rounded-xl bg-white border border-slate-200 p-4 text-center font-sans not-italic">
+                    <p className="text-sm font-bold text-slate-900">The full letter is part of the Appeal Kit</p>
+                    <p className="text-xs text-slate-600 mt-1">Complete letter for this case, the doctor&apos;s letter template, external review request and phone script, with PDF and Word downloads. The claim-file request letter is free.</p>
+                    <button onClick={requireAccess} className="mt-3 px-4 py-2 rounded-lg text-xs font-bold bg-slate-900 text-white">Unlock for this case</button>
+                  </div>
+                )}
               </div>
             </div>
           </div>

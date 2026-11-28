@@ -101,7 +101,7 @@ export class BillCheckerService {
             description: `The line item '${item.description}' is billed as a lump sum of $${item.billed_amount.toFixed(2)} without itemized NDC pharmaceutical codes, dosage, or individual HCPCS units.`,
             impact_amount: Math.round(item.billed_amount * 0.7),
             recommended_action: 'Submit a formal written demand for a fully itemized hospital bill.',
-            rule_reference: 'HIPAA Right of Accounting (45 CFR § 164.528) & CMS Hospital Price Transparency',
+            rule_reference: 'HIPAA right of access to billing records (45 CFR § 164.524) & CMS Hospital Price Transparency',
           });
         }
       }

@@ -131,11 +131,11 @@ export const Navbar: React.FC<NavbarProps> = ({
           <div className="flex items-center gap-3">
             <button
               onClick={onResetData}
-              title="Reset Demo Data"
+              title="Erase data on this device"
               className="p-2 text-stone-400 hover:text-stone-600 hover:bg-stone-100 rounded-xl transition-colors hidden sm:flex items-center gap-1 text-xs"
             >
               <RotateCcw className="w-3.5 h-3.5" />
-              <span className="hidden xl:inline text-[11px]">Reset Data</span>
+              <span className="hidden xl:inline text-[11px]">Erase data</span>
             </button>
 
             <div className="hidden sm:flex items-center gap-2">
