@@ -161,7 +161,7 @@ export const SEED_RULES: InsuranceRule[] = [
     timeline_days: 180,
     statute: 'California Health & Safety Code § 1374.30',
     summary:
-      'In California, consumers can request an Independent Medical Review (IMR) through the Department of Managed Health Care (DMHC). Over 60% of cases sent to California IMR result in the patient receiving the requested care.',
+      'In California, consumers can request an Independent Medical Review (IMR) through the Department of Managed Health Care (DMHC). IMR is free, and the insurer must follow the reviewer’s decision.',
     source_name: 'California Department of Managed Health Care (DMHC)',
     source_url: 'https://www.dmhc.ca.gov/FileaComplaint/IndependentMedicalReview(IMR).aspx',
     verify_badge: true,

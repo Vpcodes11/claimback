@@ -50,7 +50,7 @@ export const SAMPLE_DENIALS: SampleDenial[] = [
     plain_english_summary:
       'Aetna is refusing to pay for your lumbar MRI because their automated review algorithm looked for notes proving you tried 6 weeks of physical therapy and painkillers first. Even if you were in agonizing pain or already did therapy at home, their computer rubber-stamped a denial.',
     playbook_explanation:
-      'Insurers use commercial screening software (like MCG or InterQual) to issue bulk denials for imaging. They count on 85% of patients giving up without appealing. When your doctor submits a Letter of Medical Necessity documenting neurological red flags (radiculopathy, sensory deficits, or intractable pain despite conservative efforts), overturn rates exceed 68%.',
+      'Insurers use commercial screening software (like MCG or InterQual) to issue bulk denials for imaging. Very few patients appeal. A Letter of Medical Necessity from your doctor documenting neurological red flags (radiculopathy, sensory deficits, or intractable pain despite conservative treatment) directly answers the reason for denial.',
     estimated_win_rate: 72,
     next_steps: [
       'Demand complete claim file and Medical Director reviewer qualifications under 29 CFR § 2560.503-1.',
@@ -257,7 +257,7 @@ Appeal filing deadline: 180 days from notice date (February 16, 2025).`,
     plain_english_summary:
       'Kaiser denied your cancer therapy claim by labeling it "experimental", even though your oncologist prescribed it based on national cancer guidelines (NCCN). Insurers use the "experimental" label to avoid paying for cutting-edge targeted treatments.',
     playbook_explanation:
-      'Under federal and state insurance laws, insurers cannot dismiss oncology treatments as experimental if they are recognized in recognized drug compendia (e.g. NCCN Guidelines Category 1 or 2A, Clinical Pharmacology, Lexi-Drugs). Over 65% of experimental oncology denials are overturned upon submitting peer-reviewed clinical data and independent external review (IRO).',
+      'Under federal and state insurance laws, insurers cannot dismiss oncology treatments as experimental if they are recognized in recognized drug compendia (e.g. NCCN Guidelines Category 1 or 2A, Clinical Pharmacology, Lexi-Drugs). Submit the compendia listing and peer-reviewed clinical data, and request independent external review (IRO) if the internal appeal fails.',
     estimated_win_rate: 67,
     next_steps: [
       'Extract NCCN Compendium guidelines confirming 2A recommendation for this biomarker.',

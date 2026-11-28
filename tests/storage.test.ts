@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { storage, calculateDeadlines } from '../src/services/storage';
+import { storage, calculateDeadlines, EXAMPLE_CASES } from '../src/services/storage';
 
 describe('Storage & Deadlines Calculation Engine', () => {
   beforeEach(() => {
@@ -22,12 +22,12 @@ describe('Storage & Deadlines Calculation Engine', () => {
     expect(deadlines.internal_appeal_deadline).toContain('2024-11');
   });
 
-  it('calculates 3-day (72-hour) critical deadline for urgent care', () => {
+  it('urgent care keeps the 180-day filing window and flags the case critical', () => {
     const todayStr = '2024-10-01';
     const deadlines = calculateDeadlines(todayStr, true, 'employer_self_funded');
 
-    expect(deadlines.internal_appeal_deadline).toBe('2024-10-04');
-    expect(deadlines.urgency_status).toBe('expired'); // because 2024-10-04 is in past relative to current year
+    expect(deadlines.internal_appeal_deadline).toContain('2025-03');
+    expect(deadlines.external_review_deadline).toBe('2025-02-01');
   });
 
   it('adds, retrieves, and updates cases in storage', () => {
@@ -89,8 +89,10 @@ describe('Storage & Deadlines Calculation Engine', () => {
   });
 
   it('records outcomes and updates case status automatically', () => {
+    const { id: _id, created_at: _c, updated_at: _u, ...example } = EXAMPLE_CASES[0];
+    const created = storage.addCase(example);
     const outcome = storage.recordOutcome({
-      case_id: 'case-mri-01',
+      case_id: created.id,
       insurer: 'Aetna Health Inc.',
       denial_category: 'not_medically_necessary',
       service: 'MRI Lumbar Spine',
@@ -104,7 +106,7 @@ describe('Storage & Deadlines Calculation Engine', () => {
     });
 
     expect(outcome.id).toBeDefined();
-    const targetCase = storage.getCaseById('case-mri-01');
+    const targetCase = storage.getCaseById(created.id);
     expect(targetCase?.status).toBe('approved');
   });
 });

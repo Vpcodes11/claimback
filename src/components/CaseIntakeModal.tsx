@@ -49,19 +49,19 @@ export const CaseIntakeModal: React.FC<CaseIntakeModalProps> = ({
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
 
   // Form State
-  const [memberName, setMemberName] = useState(initialData?.member_name || householdMembers[0]?.full_name || 'Jordan Taylor');
-  const [memberId, setMemberId] = useState(initialData?.member_id || 'ID-88391024');
-  const [insurer, setInsurer] = useState(initialData?.insurer || 'Aetna Health Inc.');
+  const [memberName, setMemberName] = useState(initialData?.member_name || householdMembers[0]?.full_name || '');
+  const [memberId, setMemberId] = useState(initialData?.member_id || '');
+  const [insurer, setInsurer] = useState(initialData?.insurer || '');
   const [planType, setPlanType] = useState<PlanType>(initialData?.plan_type || 'employer_self_funded');
-  const [state, setState] = useState('TX');
-  const [claimNo, setClaimNo] = useState(initialData?.claim_number || `CLM-${Math.floor(100000 + Math.random() * 900000)}`);
-  const [service, setService] = useState(initialData?.service_description || 'Lumbar Spine MRI with contrast');
-  const [cptCode, setCptCode] = useState(initialData?.cpt_code || '72148');
+  const [state, setState] = useState('');
+  const [claimNo, setClaimNo] = useState(initialData?.claim_number || '');
+  const [service, setService] = useState(initialData?.service_description || '');
+  const [cptCode, setCptCode] = useState(initialData?.cpt_code || '');
   const [dos, setDos] = useState(initialData?.date_of_service || new Date().toISOString().split('T')[0]);
-  const [amount, setAmount] = useState(initialData?.denied_amount || 2150.0);
+  const [amount, setAmount] = useState(initialData?.denied_amount || 0);
   const [denialCategory, setDenialCategory] = useState<DenialCategory>(initialData?.denial_category || 'not_medically_necessary');
-  const [denialCode, setDenialCode] = useState(initialData?.denial_code || 'CARC 50');
-  const [denialReason, setDenialReason] = useState(initialData?.denial_reason || 'Claim denied for lack of conservative therapy documentation prior to advanced imaging.');
+  const [denialCode, setDenialCode] = useState(initialData?.denial_code || '');
+  const [denialReason, setDenialReason] = useState(initialData?.denial_reason || '');
 
   // Gap filling questions (Step 2)
   const [providerInNetwork, setProviderInNetwork] = useState<boolean | 'unknown'>('unknown');
@@ -279,11 +279,15 @@ export const CaseIntakeModal: React.FC<CaseIntakeModalProps> = ({
               </div>
             </div>
 
-            <div className="mt-6 flex justify-end">
+            <div className="mt-6 flex items-center justify-end gap-3">
+              {!(memberName.trim() && insurer.trim() && service.trim()) && (
+                <span className="text-[11px] text-amber-700">Enter the patient, insurer and service from your denial letter.</span>
+              )}
               <button
                 type="button"
+                disabled={!(memberName.trim() && insurer.trim() && service.trim())}
                 onClick={() => setStep(2)}
-                className="flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold transition-colors"
+                className="flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white rounded-lg text-xs font-bold transition-colors"
               >
                 <span>Next: Gap-Filling Questions</span>
                 <ArrowRight className="w-3.5 h-3.5" />

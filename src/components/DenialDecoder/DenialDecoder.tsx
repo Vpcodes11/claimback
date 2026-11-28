@@ -111,22 +111,21 @@ export const DenialDecoder: React.FC<DenialDecoderProps> = ({
         </h1>
 
         <p className="text-base sm:text-lg text-stone-600 font-normal leading-relaxed max-w-2xl mx-auto">
-          Over 85% of people walk away from denied claims because insurance jargon is designed to exhaust you. Upload your denial letter or EOB: decipher what they actually said, calculate your legal deadline, and draft an ERISA-grade appeal in seconds.
+          Very few denied claims are ever appealed. Paste your denial letter or EOB to see what it actually says, estimate your appeal deadline, and draft your appeal letter. Everything stays in your browser.
         </p>
 
-        {/* Floating Trust Pills */}
         <div className="pt-2 flex flex-wrap items-center justify-center gap-3 text-xs font-semibold text-stone-600">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-[#E7E2D8] shadow-paper">
             <span className="w-2 h-2 rounded-full bg-emerald-500" />
-            <strong>$1,482,900+</strong> Recovered for Families
-          </span>
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-[#E7E2D8] shadow-paper">
-            <TrendingUp className="w-3.5 h-3.5 text-[#C25E3E]" />
-            <strong>74% Overturn Rate</strong> on Level 1 Appeal
+            Your data never leaves this device
           </span>
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-[#E7E2D8] shadow-paper">
             <Clock className="w-3.5 h-3.5 text-stone-400" />
-            <strong>180-Day</strong> Federal Filing Guarantee
+            Most plans allow 180 days to appeal
+          </span>
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-[#E7E2D8] shadow-paper">
+            <TrendingUp className="w-3.5 h-3.5 text-[#C25E3E]" />
+            Self-help tool, not a law firm
           </span>
         </div>
       </section>
@@ -178,9 +177,7 @@ export const DenialDecoder: React.FC<DenialDecoderProps> = ({
 
                   <div className="mt-3 pt-2.5 border-t border-[#E7E2D8]/80 flex items-center justify-between text-[11px] text-stone-500">
                     <span>{sample.insurer.split(' ')[0]}</span>
-                    <span className="text-[#2D5A47] font-bold">
-                      {sample.estimated_win_rate}% win rate
-                    </span>
+                    <span className="text-stone-400">Example</span>
                   </div>
                 </button>
               );
@@ -303,16 +300,11 @@ export const DenialDecoder: React.FC<DenialDecoderProps> = ({
                 </p>
               </div>
 
-              {/* Aesthetic Win Meter Stamp */}
-              <div className="bg-[#2E2824] rounded-2xl p-4 border border-stone-700 text-center md:text-right shrink-0">
-                <div className="text-[10px] uppercase font-bold tracking-wider text-stone-400 flex items-center justify-center md:justify-end gap-1">
-                  <TrendingUp className="w-3.5 h-3.5 text-emerald-400" />
-                  <span>Historical Overturn Rate</span>
+              <div className="bg-[#2E2824] rounded-2xl p-4 border border-stone-700 text-center md:text-right shrink-0 max-w-[220px]">
+                <div className="text-[10px] uppercase font-bold tracking-wider text-stone-400">Worth appealing?</div>
+                <div className="text-xs text-stone-200 mt-1 leading-relaxed">
+                  Insurers often reverse denials when the appeal adds the missing records or a doctor&apos;s letter. Results depend on your plan and medical facts.
                 </div>
-                <div className="font-serif-editorial text-4xl font-black text-emerald-400 mt-1">
-                  {extractedData.estimated_win_rate}%
-                </div>
-                <div className="text-[10px] text-stone-400">When appealed with doctor LOMN</div>
               </div>
             </div>
           </div>
@@ -529,70 +521,6 @@ export const DenialDecoder: React.FC<DenialDecoderProps> = ({
         </div>
       </section>
 
-      {/* 7. Real Patient Success Stories (Pinterest-Style Testimonials) */}
-      <section className="space-y-6">
-        <div className="text-center max-w-xl mx-auto space-y-1.5">
-          <span className="text-xs font-bold uppercase tracking-wider text-[#8C5E39]">
-            Real Recoveries
-          </span>
-          <h2 className="font-serif-editorial text-3xl font-bold text-stone-900">
-            Stories From Patients Who Refused to Give Up
-          </h2>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          <div className="p-6 rounded-3xl bg-white border border-[#E7E2D8] shadow-paper flex flex-col justify-between space-y-4">
-            <div className="space-y-2">
-              <div className="flex items-center gap-1 text-[#C25E3E]">
-                {[...Array(5)].map((_, i) => (
-                  <Star key={i} className="w-3.5 h-3.5 fill-current" />
-                ))}
-              </div>
-              <p className="font-serif-editorial italic text-stone-800 text-xs leading-relaxed">
-                "UnitedHealthcare sent me a surprise bill of $7,200 for an on-call emergency surgeon after my appendix ruptured. ClaimBack cited the No Surprises Act, and the entire balance was dismissed in 3 weeks."
-              </p>
-            </div>
-            <div className="pt-3 border-t border-[#E7E2D8] flex items-center justify-between text-xs">
-              <span className="font-bold text-stone-900">David R. — Austin, TX</span>
-              <span className="text-[#2D5A47] font-bold">Saved $7,200</span>
-            </div>
-          </div>
-
-          <div className="p-6 rounded-3xl bg-white border border-[#E7E2D8] shadow-paper flex flex-col justify-between space-y-4">
-            <div className="space-y-2">
-              <div className="flex items-center gap-1 text-[#C25E3E]">
-                {[...Array(5)].map((_, i) => (
-                  <Star key={i} className="w-3.5 h-3.5 fill-current" />
-                ))}
-              </div>
-              <p className="font-serif-editorial italic text-stone-800 text-xs leading-relaxed">
-                "My lumbar MRI was denied as 'not medically necessary'. The ClaimBack physician template gave my spine doctor the exact checklist they needed. Aetna reversed the denial in 18 days."
-              </p>
-            </div>
-            <div className="pt-3 border-t border-[#E7E2D8] flex items-center justify-between text-xs">
-              <span className="font-bold text-stone-900">Sarah J. — Denver, CO</span>
-              <span className="text-[#2D5A47] font-bold">Saved $2,150</span>
-            </div>
-          </div>
-
-          <div className="p-6 rounded-3xl bg-white border border-[#E7E2D8] shadow-paper flex flex-col justify-between space-y-4">
-            <div className="space-y-2">
-              <div className="flex items-center gap-1 text-[#C25E3E]">
-                {[...Array(5)].map((_, i) => (
-                  <Star key={i} className="w-3.5 h-3.5 fill-current" />
-                ))}
-              </div>
-              <p className="font-serif-editorial italic text-stone-800 text-xs leading-relaxed">
-                "The Bill Checker caught a duplicate $850 X-Ray and $4,500 facility surcharge on my mother's hospital bill. We saved over $5,300 before sending a single cent to billing."
-              </p>
-            </div>
-            <div className="pt-3 border-t border-[#E7E2D8] flex items-center justify-between text-xs">
-              <span className="font-bold text-stone-900">Marcus T. — Tampa, FL</span>
-              <span className="text-[#2D5A47] font-bold">Saved $5,350</span>
-            </div>
-          </div>
-        </div>
-      </section>
     </div>
   );
 };

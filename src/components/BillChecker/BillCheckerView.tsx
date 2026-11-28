@@ -49,7 +49,7 @@ export const BillCheckerView: React.FC<BillCheckerViewProps> = ({
   };
 
   const handleOpenItemizedDemand = () => {
-    const text = billChecker.generateItemizedBillRequest(selectedBill, profile.full_name || 'Jordan Taylor');
+    const text = billChecker.generateItemizedBillRequest(selectedBill, profile.full_name || '[Your full name]');
     setActiveModalLetter({
       title: 'Formal Demand for Comprehensive Itemized Hospital Bill',
       content: text,
@@ -76,7 +76,7 @@ Patient Financial Services / Accounts Receivable
 Billing Reference Number: ${selectedBill.bill_account_no}
 
 **PATIENT / ACCOUNT IDENTIFICATION:**
-* **Patient Name:** ${profile.full_name || 'Jordan Taylor'}
+* **Patient Name:** ${profile.full_name || '[Your full name]'}
 * **Account Number:** ${selectedBill.bill_account_no}
 * **Statement Date:** ${selectedBill.bill_date}
 * **Disputed Dollar Total:** $${selectedBill.potential_savings.toLocaleString('en-US', { minimumFractionDigits: 2 })}
@@ -111,7 +111,7 @@ Please provide a revised zero-balance or corrected statement within twenty (20) 
 Sincerely,
 
 ________________________________________
-**${profile.full_name || 'Jordan Taylor'}**
+**${profile.full_name || '[Your full name]'}**
 Patient`;
 
     setActiveModalLetter({
@@ -138,7 +138,7 @@ Patient`;
       recipient_address: 'Patient Financial Services',
       subject: `BILLING DISPUTE - ACCT #${selectedBill.bill_account_no}`,
       content_markdown: activeModalLetter.content,
-      statutes_cited: ['No Surprises Act 42 U.S.C. § 300gg-111', 'HIPAA 45 C.F.R. § 164.528'],
+      statutes_cited: ['No Surprises Act 42 U.S.C. § 300gg-111', 'HIPAA right of access 45 C.F.R. § 164.524'],
       created_at: new Date().toISOString(),
     });
   };

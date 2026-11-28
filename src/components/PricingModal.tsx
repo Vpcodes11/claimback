@@ -11,13 +11,14 @@ import {
   Tag,
 } from 'lucide-react';
 import { Profile, SubscriptionTier } from '../types';
-import { storage } from '../services/storage';
+import { currentTier, hasAnyPurchase, openBillingPortal, redeem, startCheckout } from '../services/entitlement';
 
 interface PricingModalProps {
   isOpen: boolean;
   onClose: () => void;
   profile: Profile;
   onPlanUpdated: (newTier: SubscriptionTier) => void;
+  activeCaseId?: string | null;
 }
 
 export const PricingModal: React.FC<PricingModalProps> = ({
@@ -25,60 +26,39 @@ export const PricingModal: React.FC<PricingModalProps> = ({
   onClose,
   profile,
   onPlanUpdated,
+  activeCaseId,
 }) => {
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'yearly'>('monthly');
-  const [couponCode, setCouponCode] = useState('');
-  const [couponApplied, setCouponApplied] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
-  const [successMessage, setSuccessMessage] = useState('');
+  const [error, setError] = useState('');
+  const [restoreId, setRestoreId] = useState('');
+  const [restoreMsg, setRestoreMsg] = useState('');
 
   if (!isOpen) return null;
 
-  const handleApplyCoupon = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (couponCode.toUpperCase() === 'SAVE10' || couponCode.toUpperCase() === 'HEALTHHERO') {
-      setCouponApplied(true);
-    } else {
-      alert('Invalid coupon code. Try SAVE10 or HEALTHHERO for demo discount!');
+  // Real checkout through Dodo Payments; the plan is applied when the payment is confirmed on return.
+  const handleSubscribe = async (tier: SubscriptionTier) => {
+    if (tier === 'free' || tier === profile.subscription_tier) return;
+    setIsProcessing(true);
+    setError('');
+    try {
+      await startCheckout(tier, billingCycle, tier === 'appeal_kit_single' ? activeCaseId || undefined : undefined);
+    } catch (e) {
+      setError((e as Error).message);
+      setIsProcessing(false);
     }
   };
 
-  const handleSubscribe = (tier: SubscriptionTier) => {
-    setIsProcessing(true);
-    setTimeout(() => {
-      let amount = 0;
-      let planName = 'Free';
-      if (tier === 'appeal_kit_single') {
-        amount = couponApplied ? 19.0 : 29.0;
-        planName = 'Appeal Kit ($29 One-Time)';
-      } else if (tier === 'family') {
-        amount = billingCycle === 'yearly' ? 99.0 : 12.0;
-        planName = `Family Plan (${billingCycle === 'yearly' ? '$99/yr' : '$12/mo'})`;
-      } else if (tier === 'advocate') {
-        amount = 49.0;
-        planName = 'Advocate Plan ($49/mo)';
-      }
-
-      storage.updateProfile({ subscription_tier: tier });
-      if (amount > 0) {
-        storage.addOrder({
-          user_id: profile.id,
-          plan_or_package: planName,
-          amount,
-          status: 'succeeded',
-          payment_method: 'Visa •••• 4242',
-        });
-      }
-
-      setIsProcessing(false);
-      setSuccessMessage(`Success! Your account is now active on the ${planName}.`);
-      onPlanUpdated(tier);
-
-      setTimeout(() => {
-        setSuccessMessage('');
-        onClose();
-      }, 1500);
-    }, 700);
+  const handleRestore = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setRestoreMsg('');
+    try {
+      await redeem(restoreId);
+      onPlanUpdated(currentTier());
+      setRestoreMsg('Purchase restored on this device.');
+    } catch (err) {
+      setRestoreMsg((err as Error).message);
+    }
   };
 
   return (
@@ -102,7 +82,7 @@ export const PricingModal: React.FC<PricingModalProps> = ({
             Choose Your Level of Advocacy
           </h2>
           <p className="text-xs text-stone-600 leading-relaxed">
-            Every plan includes legal-grade appeal letters, physician LOMN templates, and federal statutory citations under ERISA § 503 & ACA § 2719.
+            Every paid plan includes complete appeal letters, a doctor's letter-of-medical-necessity template, and the federal rules they rely on (ERISA claims rule 29 C.F.R. § 2560.503-1, ACA 45 C.F.R. § 147.136). ClaimBack is self-help software, not a law firm.
           </p>
 
           {/* Billing Toggle */}
@@ -129,13 +109,6 @@ export const PricingModal: React.FC<PricingModalProps> = ({
           </div>
         </div>
 
-        {successMessage && (
-          <div className="mb-6 p-4 rounded-2xl bg-[#EBF3ED] border border-[#C5DEC8] text-[#2D5A47] text-xs font-bold flex items-center gap-2">
-            <Check className="w-4 h-4 text-[#2D5A47]" />
-            {successMessage}
-          </div>
-        )}
-
         {/* Plan Cards Grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           {/* Plan 1: Single Appeal Kit */}
@@ -148,12 +121,12 @@ export const PricingModal: React.FC<PricingModalProps> = ({
                 Appeal Kit
               </h3>
               <p className="text-xs text-stone-500 mt-1">
-                Full legal appeal packet for one specific claim denial.
+                Complete appeal packet for one denied claim.
               </p>
 
               <div className="mt-4 flex items-baseline">
                 <span className="font-serif-editorial text-3xl font-black text-stone-900">
-                  ${couponApplied ? '19' : '29'}
+                  $29
                 </span>
                 <span className="text-xs text-stone-500 ml-1.5">one-time payment</span>
               </div>
@@ -241,7 +214,7 @@ export const PricingModal: React.FC<PricingModalProps> = ({
                 </li>
                 <li className="flex items-start gap-2">
                   <Check className="w-4 h-4 text-[#2D5A47] shrink-0 mt-0.5" />
-                  <span>Priority email assistance from patient advocates</span>
+                  <span>Priority email support</span>
                 </li>
               </ul>
             </div>
@@ -291,7 +264,7 @@ export const PricingModal: React.FC<PricingModalProps> = ({
                 </li>
                 <li className="flex items-start gap-2">
                   <Check className="w-4 h-4 text-[#2D5A47] shrink-0 mt-0.5" />
-                  <span>Bill & EOB Audit Suite with custom branding</span>
+                  <span>Bill & EOB audit tools</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <Check className="w-4 h-4 text-[#2D5A47] shrink-0 mt-0.5" />
@@ -314,39 +287,38 @@ export const PricingModal: React.FC<PricingModalProps> = ({
           </div>
         </div>
 
-        {/* Promo Code & Security Guarantees */}
+        {error && <p className="mt-4 text-center text-xs text-red-700">{error}</p>}
+
         <div className="mt-8 pt-6 border-t border-[#E7E2D8] flex flex-col sm:flex-row items-center justify-between gap-4">
-          <form onSubmit={handleApplyCoupon} className="flex items-center gap-2 w-full sm:w-auto">
+          <form onSubmit={handleRestore} className="flex items-center gap-2 w-full sm:w-auto">
             <div className="relative">
               <Tag className="w-3.5 h-3.5 text-stone-400 absolute left-3 top-2.5" />
               <input
                 type="text"
-                placeholder="Promo Code (SAVE10)"
-                value={couponCode}
-                onChange={(e) => setCouponCode(e.target.value)}
-                className="pl-8 pr-3 py-1.5 text-xs bg-white border border-[#E7E2D8] rounded-xl uppercase focus:outline-hidden focus:ring-1 focus:ring-[#C25E3E]"
+                placeholder="Payment / subscription ID from receipt"
+                value={restoreId}
+                onChange={(e) => setRestoreId(e.target.value)}
+                className="pl-8 pr-3 py-1.5 w-64 text-xs bg-white border border-[#E7E2D8] rounded-xl focus:outline-hidden focus:ring-1 focus:ring-[#C25E3E]"
               />
             </div>
-            <button
-              type="submit"
-              className="px-3 py-1.5 text-xs font-bold bg-[#F2EDE4] hover:bg-[#E7E0D3] text-stone-800 rounded-xl transition-colors"
-            >
-              Apply
+            <button type="submit" className="px-3 py-1.5 text-xs font-bold bg-[#F2EDE4] hover:bg-[#E7E0D3] text-stone-800 rounded-xl transition-colors">
+              Restore purchase
             </button>
-            {couponApplied && (
-              <span className="text-xs text-[#2D5A47] font-bold flex items-center gap-1">
-                <Check className="w-3.5 h-3.5" /> $10 Discount Applied!
-              </span>
-            )}
+            {restoreMsg && <span className="text-xs text-stone-700">{restoreMsg}</span>}
           </form>
 
           <div className="flex items-center gap-4 text-stone-500 text-xs">
+            {hasAnyPurchase() && (
+              <button type="button" onClick={() => openBillingPortal().catch((e) => setError(e.message))} className="underline">
+                Manage billing
+              </button>
+            )}
             <span className="flex items-center gap-1">
-              <Lock className="w-3.5 h-3.5 text-stone-400" /> 256-Bit SSL Encryption
+              <Lock className="w-3.5 h-3.5 text-stone-400" /> Secure checkout by Dodo Payments
             </span>
-            <span className="flex items-center gap-1">
-              <ShieldCheck className="w-3.5 h-3.5 text-stone-400" /> 30-Day Money Back Guarantee
-            </span>
+            <a href="/refunds" className="flex items-center gap-1 underline">
+              <ShieldCheck className="w-3.5 h-3.5 text-stone-400" /> Refund policy
+            </a>
           </div>
         </div>
       </div>

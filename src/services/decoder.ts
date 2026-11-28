@@ -43,7 +43,7 @@ const CATEGORY_RULES: {
     plainEnglish:
       'The insurance company refused payment because your doctor or clinic did not get prior approval before performing the procedure or dispensing the medication.',
     playbook:
-      'Insurers use prior authorization as a financial bottleneck. When clinical records show the treatment met clinical guidelines, retroactive authorization appeals succeed over 70% of the time, especially when accompanied by physician clinical notes.',
+      'Prior-authorization denials are often procedural. If the clinical records show the treatment met the plan’s criteria, ask for retroactive authorization and include your doctor’s clinical notes.',
     nextSteps: [
       'Ask your doctor’s office to initiate a retroactive prior authorization request.',
       'Obtain copies of clinical chart notes, diagnostic tests, and treatment history.',
@@ -97,7 +97,7 @@ const CATEGORY_RULES: {
     plainEnglish:
       'The insurer deemed your treatment "experimental" or "investigational", arguing that clinical trial evidence or FDA approvals are insufficient for your specific condition.',
     playbook:
-      'Insurers routinely classify cutting-edge biologics, targeted cancer therapies, and surgical techniques as experimental. When backed by recognized compendia (e.g. NCCN for oncology) or peer-reviewed literature, external medical review panels (IROs) overturn experimental denials in over 60% of cases.',
+      'Insurers routinely classify cutting-edge biologics, targeted cancer therapies, and surgical techniques as experimental. Appeals are strongest when backed by recognized compendia (e.g. NCCN for oncology) or peer-reviewed literature, and most plans must offer independent external review (IRO) of these denials.',
     nextSteps: [
       'Gather peer-reviewed medical journal publications and national practice guidelines (e.g. NCCN, ACC, ASCO).',
       'Obtain treating physician affirmation that standard first-line therapies are contraindicated or exhausted.',
